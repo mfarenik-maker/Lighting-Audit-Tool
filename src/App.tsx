@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Lightbulb, Wifi, WifiOff, Camera, MapPin, FolderOpen, Download, Copy, RotateCcw } from "lucide-react";
+import { Lightbulb, Wifi, WifiOff, Camera, FolderOpen, Download, Copy, RotateCcw } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { Button, Card, Detail } from "@/components/ui";
 import { TESTS, useResults, type Status, type TestId } from "@/lib/results";
@@ -18,7 +18,7 @@ import {
   type TestRecord,
 } from "@/lib/folder";
 
-const VERSION = "0.0.1 (Phase 0 Surface test)";
+const VERSION = "0.0.2 (Phase 0 Surface test)";
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -142,18 +142,45 @@ export default function App() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [cameraMsg, setCameraMsg] = useState("");
 
-  async function startCamera() {
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [cameraLabel, setCameraLabel] = useState("");
+  const isRear = (label: string) => /rear|back|world|environment/i.test(label);
+
+  async function openStream(deviceId?: string) {
+    return navigator.mediaDevices.getUserMedia({
+      video: {
+        ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } }),
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+      },
+      audio: false,
+    });
+  }
+
+  function showStream(stream: MediaStream) {
+    streamRef.current = stream;
+    setCameraLabel(stream.getVideoTracks()[0]?.label ?? "");
+    setCameraOn(true);
+    requestAnimationFrame(() => {
+      if (videoRef.current) videoRef.current.srcObject = stream;
+    });
+  }
+
+  async function startCamera(deviceId?: string) {
     setCameraMsg("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setCameraOn(true);
-      requestAnimationFrame(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream;
-      });
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      let stream = await openStream(deviceId);
+      // Camera names are only readable after permission is given, so look for the rear camera now.
+      const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+      setCameras(list);
+      const label = stream.getVideoTracks()[0]?.label ?? "";
+      const rear = list.find((d) => isRear(d.label));
+      if (!deviceId && !isRear(label) && rear) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = await openStream(rear.deviceId);
+      }
+      showStream(stream);
     } catch (e) {
       const err = e as DOMException;
       const msg =
@@ -165,6 +192,13 @@ export default function App() {
       setCameraMsg(msg);
       record("camera", "fail", msg);
     }
+  }
+
+  function switchCamera() {
+    if (cameras.length < 2) return;
+    const currentId = streamRef.current?.getVideoTracks()[0]?.getSettings().deviceId;
+    const i = cameras.findIndex((c) => c.deviceId === currentId);
+    startCamera(cameras[(i + 1) % cameras.length].deviceId);
   }
 
   function stopCamera() {
@@ -204,42 +238,6 @@ export default function App() {
   // ---------- Old-style photo input ----------
   const [oldTried, setOldTried] = useState(false);
   const oldReport = (status: Status, what: string) => record("oldCamera", status, what);
-
-  // ---------- Location ----------
-  const [locating, setLocating] = useState(false);
-  const [coords, setCoords] = useState<{ lat: number; lng: number; acc: number } | null>(null);
-  const [locMsg, setLocMsg] = useState("");
-
-  function locate() {
-    if (!("geolocation" in navigator)) {
-      record("location", "fail", "This browser has no location feature.");
-      return;
-    }
-    setLocating(true);
-    setLocMsg("");
-    const started = performance.now();
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        const c = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) };
-        setCoords(c);
-        const secs = ((performance.now() - started) / 1000).toFixed(1);
-        record("location", c.acc <= 100 ? "pass" : "warn", `Got a location, accurate to about ±${c.acc} m, in ${secs} s.`);
-      },
-      (err) => {
-        setLocating(false);
-        const msg =
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission is off. Check Windows Settings > Privacy & security > Location, and let apps use your location."
-            : err.code === err.POSITION_UNAVAILABLE
-              ? "Couldn't work out a location. Make sure Wi-Fi is on: this Surface estimates location from nearby Wi-Fi networks."
-              : "Finding the location took too long (over 20 seconds). Try again.";
-        setLocMsg(msg);
-        record("location", "fail", msg);
-      },
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
-    );
-  }
 
   // ---------- Results ----------
   const [copied, setCopied] = useState("");
@@ -397,9 +395,9 @@ export default function App() {
         </Card>
 
         <Card step={5} title="Take a photo" result={r("camera")}>
-          <p>This opens Lumos's own camera screen. Point it at anything and press the big button.</p>
+          <p>This opens Lumos's own camera screen. It should pick the back camera. Point it at anything and press the big round button.</p>
           {!cameraOn && (
-            <Button onClick={startCamera}>
+            <Button onClick={() => startCamera()}>
               <Camera className="h-4 w-4" /> Open camera
             </Button>
           )}
@@ -412,10 +410,16 @@ export default function App() {
                   onClick={capture}
                   className="h-16 w-16 rounded-full border-4 border-primary bg-white shadow-md active:scale-95"
                 />
+                {cameras.length > 1 && (
+                  <Button variant="secondary" onClick={switchCamera}>
+                    Switch camera
+                  </Button>
+                )}
                 <Button variant="secondary" onClick={stopCamera}>
                   Cancel
                 </Button>
               </div>
+              {cameraLabel && <p className="text-muted-foreground">Using: {cameraLabel}</p>}
             </div>
           )}
           {cameraMsg && <p className="text-destructive">{cameraMsg}</p>}
@@ -450,32 +454,7 @@ export default function App() {
           <Detail result={r("oldCamera")} />
         </Card>
 
-        <Card step={7} title="Get location" result={r("location")}>
-          <p>
-            Wi-Fi needs to be on for this (the Surface has no GPS, so Windows estimates location from nearby Wi-Fi). Try it
-            at the office and, if you can, at a site on your phone's hotspot.
-          </p>
-          <Button onClick={locate} disabled={locating}>
-            <MapPin className="h-4 w-4" /> {locating ? "Finding location…" : "Get location"}
-          </Button>
-          {coords && (
-            <p>
-              {coords.lat.toFixed(6)}, {coords.lng.toFixed(6)} (±{coords.acc} m){" "}
-              <a
-                className="text-primary underline"
-                href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                View on Google Maps
-              </a>
-            </p>
-          )}
-          {locMsg && <p className="text-destructive">{locMsg}</p>}
-          <Detail result={r("location")} />
-        </Card>
-
-        <Card step={8} title="Work with Wi-Fi off" result={r("offline")}>
+        <Card step={7} title="Work with Wi-Fi off" result={r("offline")}>
           <p>
             {ready
               ? "✅ Lumos is saved on this Surface and ready to work offline."

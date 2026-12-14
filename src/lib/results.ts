@@ -17,7 +17,6 @@ export const TESTS = [
   { id: "camera", label: "Built-in camera screen" },
   { id: "photoSave", label: "Photo saved to the data folder" },
   { id: "oldCamera", label: "Old-style photo button (for comparison)" },
-  { id: "location", label: "Get location" },
   { id: "offline", label: "Opens with Wi-Fi off" },
 ] as const;
 
