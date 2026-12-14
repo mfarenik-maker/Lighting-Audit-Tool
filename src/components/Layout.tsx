@@ -36,7 +36,7 @@ export default function Layout() {
     <div className="bg-background text-foreground flex flex-col min-h-svh">
       <header className="border-b sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-background/80 bg-background/95">
         <div className="mx-auto w-full max-w-7xl px-4 md:px-8 h-16 flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight text-base">
+          <Link to="/" className="flex min-h-11 items-center gap-2 font-semibold tracking-tight text-base">
             <div className="bg-primary p-1.5 rounded-lg">
               <Lightbulb className="h-5 w-5 text-primary-foreground" />
             </div>
