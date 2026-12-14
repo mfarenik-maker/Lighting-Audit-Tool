@@ -1,6 +1,6 @@
 # Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-14. Status: **Phase 0 done.** The Surface test passed (see Phase 0 results in section 7). GPS/location feature dropped. Next: Phase 1._
+_Last updated: 2026-12-14. Status: **Phase 1 built** (foundation code and tests, in review). Phase 0 passed (see section 7). GPS/location feature dropped. Next: Phase 2._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
@@ -209,6 +209,8 @@ Each phase ends with something you can look at. ⭐ marks a check-in with you be
 - Storage layer: create/open folder, load, safe auto-save with retry, backups, "changed elsewhere" check, move-data, recent folders. Built as a swappable piece.
 - Shared "rules" module: choice lists, fixture sizes, abbreviations, fixture summary, kWh formula.
 - Automated tests for all of the above.
+
+**Phase 1 status (2026-12-14): built.** Code lives in `src/domain/` (data model, rules, data changes) and `src/storage/` (folder access, data store, recent folders). 49 automated tests pass (`npm test`), and the folder code was also checked in a real Chromium browser. Not yet visible in the app: the screens come in Phase 2.
 
 ### Phase 2: Rebuild the screens (the big one)
 - Layout, top bar, three themes (Light, Dark, Cyberpunk), new name and logo.
