@@ -191,7 +191,7 @@ export function filterOptions(entries: Entry[], field: (typeof FILTER_FIELDS)[nu
 export function filterEntries(entries: Entry[], f: EntryFilters): Entry[] {
   const q = f.search.trim().toLowerCase();
   return entries.filter((e) => {
-    for (const k of FILTER_FIELDS) if (f[k] && e[k] !== f[k]) return false;
+    for (const k of FILTER_FIELDS) if (f[k] && e[k].trim() !== f[k]) return false;
     if (!q) return true;
     const hay = [
       e.generalLocation,

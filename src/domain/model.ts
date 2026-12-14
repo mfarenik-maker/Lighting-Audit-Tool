@@ -119,7 +119,7 @@ export function toNumber(v: unknown): number | null {
 const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
 
 function normalizeSite(raw: Record<string, unknown>): Site {
-  if (!raw.id) throw new DataFileError("A site in the data file has no id.");
+  if (!raw || typeof raw !== "object" || !raw.id) throw new DataFileError("A site in the data file has no id.");
   const now = localTimestamp();
   return {
     id: str(raw.id),
@@ -132,7 +132,7 @@ function normalizeSite(raw: Record<string, unknown>): Site {
 }
 
 function normalizeEntry(raw: Record<string, unknown>): Entry {
-  if (!raw.id || !raw.siteId) throw new DataFileError("An entry in the data file has no id or site.");
+  if (!raw || typeof raw !== "object" || !raw.id || !raw.siteId) throw new DataFileError("An entry in the data file has no id or site.");
   const now = localTimestamp();
   return {
     id: str(raw.id),

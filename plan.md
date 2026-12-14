@@ -1,6 +1,6 @@
 # Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-14. Status: **Phase 4 built** (Excel exports and audit packages, in review). Phases 0–3 done; Phase 2 passed the on-Surface review. GPS/location feature dropped. Next: Phase 5 (testing)._
+_Last updated: 2026-12-14. Status: **Phase 5 built** (testing, in review). Phases 0–4 done; Phase 2 passed the on-Surface review. GPS/location feature dropped. Next: your real-world test, then Phase 6 (release)._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
@@ -238,6 +238,8 @@ Each phase ends with something you can look at. ⭐ marks a check-in with you be
 - Automated click-through tests of every screen at Surface screen sizes, landscape and portrait, all three themes.
 - Side-by-side check against the section 3 checklist.
 - ⭐ **You do a real-world test**: one small audit on site.
+
+**Phase 5 status (2026-12-14): automated testing done.** Unit tests went from 57 to 143 (kWh math, filters, loading damaged files, backups, "changed elsewhere," save retries, moving data, CSV and Excel contents, audit packages). A new click-through script (`npm run e2e`) walks every screen at 1368×912 and 912×1368 in all three themes, checks the kWh math on screen, reads the exported files back, and flags layout problems; it passes with no errors. Every section 3 item checked out as working (GPS dropped). Fixed: filters missed entries saved with stray spaces; a hand-damaged data file could crash instead of showing a friendly message; the dialog close (X) button and the top-bar logo were too small to tap easily. Still to do: your real-world test on site.
 
 ### Phase 6: Release
 - Final version published; install steps with screenshots.
