@@ -24,6 +24,7 @@ interface DataContextValue {
   /** A problem to show the person (plain language). */
   problem: string;
   clearProblem: () => void;
+  setProblem: (message: string) => void;
   /** True while a "changed elsewhere" choice is waiting. */
   conflict: boolean;
   resolveConflict: (choice: "reload" | "overwrite") => Promise<void>;
@@ -227,6 +228,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         recentFolders,
         problem,
         clearProblem: () => setProblem(""),
+        setProblem,
         conflict,
         resolveConflict,
         update,

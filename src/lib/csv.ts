@@ -57,11 +57,19 @@ export function entriesToCsv(sites: Site[], entries: Entry[]): string {
     ];
   });
   // The BOM makes Excel read accented characters correctly.
-  return "﻿" + [HEADERS, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+  return "\uFEFF" + [HEADERS, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
 }
 
 export function downloadText(text: string, fileName: string, type = "text/csv;charset=utf-8") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  downloadBlob(new Blob([text], { type }), fileName);
+}
+
+export function downloadBytes(bytes: Uint8Array, fileName: string, type: string) {
+  downloadBlob(new Blob([bytes as BlobPart], { type }), fileName);
+}
+
+function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;

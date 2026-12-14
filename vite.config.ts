@@ -12,6 +12,7 @@ const base = "/Lighting-Audit-Tool/";
 
 export default defineConfig({
   base,
+  build: { chunkSizeWarningLimit: 1100 },
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
