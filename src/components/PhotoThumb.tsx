@@ -34,5 +34,5 @@ export function PhotoImg({ path, blob, className, alt = "Fixture photo" }: { pat
     );
   }
   if (!url) return <div className={cn("bg-muted animate-pulse", className)} />;
-  return <img src={url} alt={alt} className={className} />;
+  return <img src={url} alt={alt} className={className} draggable={false} />;
 }

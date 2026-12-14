@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
   AlertTriangle,
@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import PieChart, { PieLegend } from "@/components/pie-chart";
 import { NativeSelect } from "@/components/NativeSelect";
-import { PhotoImg } from "@/components/PhotoThumb";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import type { Entry } from "@/domain/model";
 import { localDate } from "@/domain/model";
 import { deleteEntry, deleteSite, entriesForSite, findSite, restoreEntry, setSiteStatus, updateSite } from "@/domain/ops";
@@ -97,6 +97,7 @@ export default function SiteDetail() {
   const [editHours, setEditHours] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [photoEntry, setPhotoEntry] = useState<Entry | null>(null);
+  const closeViewer = useCallback(() => setPhotoEntry(null), []);
 
   if (!site) {
     return (
@@ -541,25 +542,13 @@ export default function SiteDetail() {
         </DialogContent>
       </Dialog>
 
-      {/* Photos */}
-      <Dialog open={!!photoEntry} onOpenChange={(o) => !o && setPhotoEntry(null)}>
-        <DialogContent className="sm:max-w-4xl max-h-[90svh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              Photos · {photoEntry?.generalLocation}
-              {photoEntry?.specificLocation ? ` · ${photoEntry.specificLocation}` : ""}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            {photoEntry?.photos.map((p) => (
-              <div key={p}>
-                <PhotoImg path={p} className="w-full max-h-[70svh] object-contain rounded-lg bg-muted" />
-                <p className="text-xs text-muted-foreground mt-1">{p}</p>
-              </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {photoEntry && (
+        <PhotoViewer
+          photos={photoEntry.photos.map((p) => ({ key: p, path: p }))}
+          title={[photoEntry.generalLocation, photoEntry.specificLocation, fixtureSummary(photoEntry)].filter(Boolean).join(" · ")}
+          onClose={closeViewer}
+        />
+      )}
     </div>
   );
 }

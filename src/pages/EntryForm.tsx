@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AlertCircle, ArrowLeft, Camera, CheckCircle2, Copy, ImagePlus, Loader2, PlusCircle, Save, X } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
@@ -18,6 +18,7 @@ import {
 import { NativeSelect } from "@/components/NativeSelect";
 import { PhotoImg } from "@/components/PhotoThumb";
 import { CameraDialog } from "@/components/CameraDialog";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { newId, type EntryFields, type Site } from "@/domain/model";
 import { addEntry, copyFields, findSite, newEntryFields, previousEntry, setSiteStatus, updateEntry } from "@/domain/ops";
 import {
@@ -79,6 +80,8 @@ export default function EntryForm() {
   const [customSize, setCustomSize] = useState(() => (existing ? isCustomSize(existing.fixtureType, existing.fixtureSize) : false));
   const [photos, setPhotos] = useState<PhotoItem[]>(() => photoItems(existing?.photos ?? []));
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [viewIndex, setViewIndex] = useState<number | null>(null);
+  const closeViewer = useCallback(() => setViewIndex(null), []);
   const [processing, setProcessing] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -388,7 +391,9 @@ export default function EntryForm() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {photos.map((p) => (
                   <div key={p.key} className="relative">
-                    <PhotoImg path={p.path} blob={p.blob} className="w-full h-36 object-cover rounded-lg border" />
+                    <button type="button" className="block w-full" aria-label="View photo" onClick={() => setViewIndex(photos.indexOf(p))}>
+                      <PhotoImg path={p.path} blob={p.blob} className="w-full h-36 object-cover rounded-lg border" />
+                    </button>
                     <Button
                       type="button"
                       variant="destructive"
@@ -463,6 +468,8 @@ export default function EntryForm() {
           </Button>
         )}
       </form>
+
+      {viewIndex != null && <PhotoViewer photos={photos} startIndex={viewIndex} title="Photos for this entry" onClose={closeViewer} />}
 
       <CameraDialog
         open={cameraOpen}

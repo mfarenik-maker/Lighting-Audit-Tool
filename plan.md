@@ -1,6 +1,6 @@
 # Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-14. Status: **Phase 2 built** (the screens, in review). Phases 0 and 1 done. GPS/location feature dropped._
+_Last updated: 2026-12-14. Status: **Phase 3 built** (photo viewer, in review). Phases 0–2 done; Phase 2 passed the on-Surface review. GPS/location feature dropped. Next: Phase 4 (Excel exports)._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
@@ -222,7 +222,9 @@ Each phase ends with something you can look at. ⭐ marks a check-in with you be
 
 ### Phase 3: Photos
 - ~~Built-in camera screen, "choose from files," multiple photos per entry, full-quality files~~: done early in Phase 2.
-- Full-screen photo viewer with swipe between photos (Phase 2 has a simple photo pop-up).
+- Full-screen photo viewer: swipe, arrows or keyboard between photos, zoom to full size, opened from the site page's photo button and the entry form's thumbnails.
+
+**Phase 3 status (2026-12-14): built.** Phase 2 review on the Surface: "working flawlessly, feels the same as the old app with improvements."
 
 ### Phase 4: Exports and sharing
 - Site export as real `.xlsx`: entries sheet (all columns, photo file names), summary sheet with charts and breakdown tables, respects filters.
