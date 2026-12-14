@@ -1,6 +1,6 @@
 # Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-14. Status: **Phase 3 built** (photo viewer, in review). Phases 0–2 done; Phase 2 passed the on-Surface review. GPS/location feature dropped. Next: Phase 4 (Excel exports)._
+_Last updated: 2026-12-14. Status: **Phase 4 built** (Excel exports and audit packages, in review). Phases 0–3 done; Phase 2 passed the on-Surface review. GPS/location feature dropped. Next: Phase 5 (testing)._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
@@ -230,6 +230,8 @@ Each phase ends with something you can look at. ⭐ marks a check-in with you be
 - Site export as real `.xlsx`: entries sheet (all columns, photo file names), summary sheet with charts and breakdown tables, respects filters.
 - Export All as `.xlsx` (plus CSV option).
 - Export/import a single audit with its photos.
+
+**Phase 4 status (2026-12-14): built.** The site page's Export button offers Excel (follows the current filters; Entries sheet plus a Summary sheet with breakdown tables and two pie-chart pictures), CSV, or an audit package (`.zip` holding the audit and its photos). The Dashboard has Export All (Excel or CSV) and Import Audit (reads an audit package; if that audit already exists it comes in as a copy named "(copy)"). Files go to the Downloads folder. Checked by reading the exported files back in automated tests and a Chromium click-through. Not yet checked: opening the files in real Excel on the Surface.
 
 ### Phase 5: Testing (run on Sonnet)
 - Automated tests: math, summaries, filters, save/load, backups, "changed elsewhere," move-data, export contents.

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import {
   Building2,
   Calendar,
@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   FileSpreadsheet,
+  FileUp,
   Layers,
   Lightbulb,
   PlusCircle,
@@ -21,14 +22,50 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { dashboardStats, formatKwh, sortAndSearchSites, totalKwh, type SiteSort } from "@/domain/rules";
-import { localDate } from "@/domain/model";
-import { downloadText, entriesToCsv } from "@/lib/csv";
+import { ExportDialog } from "@/components/ExportDialog";
+import { useToast } from "@/components/Toast";
+import { exportAllCsv, exportAllXlsx } from "@/export/actions";
+import { mergeImportedAudit, parseAuditPackage } from "@/domain/auditPackage";
 import { formatDate } from "@/lib/format";
 
 const SORT_KEY = "lumos-dashboard-sort";
 
 export default function Dashboard() {
-  const { data } = useData();
+  const { data, store, update, setProblem } = useData();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [exportOpen, setExportOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const importInput = useRef<HTMLInputElement>(null);
+
+  async function importAudit(file: File | undefined) {
+    if (!file || !store) return;
+    setImporting(true);
+    try {
+      const pkg = parseAuditPackage(new Uint8Array(await file.arrayBuffer()));
+      const paths = new Map<string, string>();
+      for (const [oldPath, bytes] of pkg.photos) {
+        paths.set(oldPath, await store.savePhoto(new Blob([bytes as BlobPart], { type: "image/jpeg" }), "imported"));
+      }
+      let siteId = "";
+      let name = "";
+      const ok = await update((d) => {
+        const r = mergeImportedAudit(d, pkg, paths);
+        siteId = r.site.id;
+        name = r.site.name;
+        return r.data;
+      });
+      if (ok) {
+        toast({ message: `Imported "${name}" with ${pkg.entries.length} entries and ${pkg.photos.size} photos.` });
+        navigate(`/site/${siteId}`);
+      }
+    } catch (e) {
+      setProblem((e as Error).message || "That file couldn't be imported.");
+    } finally {
+      setImporting(false);
+      if (importInput.current) importInput.current.value = "";
+    }
+  }
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SiteSort>(() => (localStorage.getItem(SORT_KEY) as SiteSort) || "newest");
   const stats = dashboardStats(data.sites, data.entries);
@@ -40,7 +77,6 @@ export default function Dashboard() {
     return m;
   }, [data.entries]);
 
-  const exportAll = () => downloadText(entriesToCsv(data.sites, data.entries), `all-lighting-audits-${localDate()}.csv`);
 
   const tiles = [
     { label: "Total Sites", value: stats.totalSites, icon: Building2, tone: "primary" },
@@ -60,7 +96,19 @@ export default function Dashboard() {
           <p className="text-muted-foreground mt-1">Manage and track your lighting audits</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={exportAll} disabled={data.entries.length === 0}>
+          <Button variant="outline" onClick={() => importInput.current?.click()} disabled={importing}>
+            <FileUp className="h-4 w-4" />
+            <span className="hidden sm:inline">{importing ? "Importing..." : "Import Audit"}</span>
+          </Button>
+          <input
+            ref={importInput}
+            type="file"
+            accept=".zip,application/zip"
+            className="hidden"
+            aria-label="Import audit package"
+            onChange={(e) => importAudit(e.target.files?.[0])}
+          />
+          <Button variant="outline" onClick={() => setExportOpen(true)} disabled={data.entries.length === 0}>
             <FileSpreadsheet className="h-4 w-4" />
             <span className="hidden sm:inline">Export All</span>
           </Button>
@@ -200,6 +248,17 @@ export default function Dashboard() {
           )}
         </CardContent>
       </Card>
+      <ExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        title="Export all audits"
+        description="Every entry from every site, with the site's name, status and date on each row."
+        onError={setProblem}
+        choices={[
+          { id: "xlsx", icon: "excel", label: "Excel spreadsheet (.xlsx)", description: "All entries plus a Sites summary sheet.", run: () => exportAllXlsx(data) },
+          { id: "csv", icon: "csv", label: "CSV file", description: "Plain table that opens in any spreadsheet program.", run: () => exportAllCsv(data) },
+        ]}
+      />
     </div>
   );
 }

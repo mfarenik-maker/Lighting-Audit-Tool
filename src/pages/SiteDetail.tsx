@@ -38,7 +38,6 @@ import PieChart, { PieLegend } from "@/components/pie-chart";
 import { NativeSelect } from "@/components/NativeSelect";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import type { Entry } from "@/domain/model";
-import { localDate } from "@/domain/model";
 import { deleteEntry, deleteSite, entriesForSite, findSite, restoreEntry, setSiteStatus, updateSite } from "@/domain/ops";
 import {
   entryKwh,
@@ -53,7 +52,8 @@ import {
   totalKwh,
   type EntryFilters,
 } from "@/domain/rules";
-import { downloadText, entriesToCsv, safeFileName } from "@/lib/csv";
+import { ExportDialog } from "@/components/ExportDialog";
+import { exportAuditPackage, exportSiteCsv, exportSiteXlsx } from "@/export/actions";
 import { formatDate, numText, parseNum } from "@/lib/format";
 
 const FIXTURE_COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7", "#ec4899", "#84cc16", "#0ea5e9", "#f97316", "#14b8a6", "#eab308", "#8b5cf6"];
@@ -84,7 +84,7 @@ function useRememberedFilters(siteId: string) {
 export default function SiteDetail() {
   const { siteId = "" } = useParams();
   const navigate = useNavigate();
-  const { data, update, store } = useData();
+  const { data, update, store, setProblem } = useData();
   const toast = useToast();
   const site = findSite(data, siteId);
   const entries = useMemo(() => entriesForSite(data, siteId), [data, siteId]);
@@ -96,6 +96,7 @@ export default function SiteDetail() {
   const [editName, setEditName] = useState("");
   const [editHours, setEditHours] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [photoEntry, setPhotoEntry] = useState<Entry | null>(null);
   const closeViewer = useCallback(() => setPhotoEntry(null), []);
 
@@ -155,11 +156,6 @@ export default function SiteDetail() {
     if (ok) setEditOpen(false);
   }
 
-  const exportCsv = () =>
-    downloadText(
-      entriesToCsv(data.sites, filtered),
-      `${safeFileName(site.name)}${filtering ? "-filtered" : ""}-${localDate()}.csv`,
-    );
 
   const MediaButton = ({ e }: { e: Entry }) =>
     e.photos.length > 0 ? (
@@ -222,7 +218,7 @@ export default function SiteDetail() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={exportCsv} disabled={filtered.length === 0}>
+            <Button variant="outline" onClick={() => setExportOpen(true)}>
               <FileSpreadsheet className="h-4 w-4" />
               <span className="hidden sm:inline">Export{filtering ? " Filtered" : ""}</span>
             </Button>
@@ -516,6 +512,44 @@ export default function SiteDetail() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <ExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        title={filtering ? "Export filtered entries" : "Export this audit"}
+        description={
+          filtering
+            ? `The spreadsheet files include only the ${filtered.length} entries that match your filters. The audit package always includes everything.`
+            : "Choose a format."
+        }
+        onError={setProblem}
+        choices={[
+          {
+            id: "xlsx",
+            icon: "excel",
+            label: "Excel spreadsheet (.xlsx)",
+            description: "Entries sheet plus a Summary sheet with both charts.",
+            run: () => exportSiteXlsx(site, filtered, filters),
+          },
+          {
+            id: "csv",
+            icon: "csv",
+            label: "CSV file",
+            description: "Plain table that opens in any spreadsheet program.",
+            run: () => exportSiteCsv(data.sites, site, filtered, filtering),
+          },
+          {
+            id: "package",
+            icon: "package",
+            label: "Audit package (.zip)",
+            description: "The whole audit with its photos, to share with a coworker or move to another data folder.",
+            run: async () => {
+              const missing = store ? await exportAuditPackage(data, site, store) : [];
+              if (missing.length) toast({ message: `${missing.length} photo file(s) couldn't be found and were left out.` });
+            },
+          },
+        ]}
+      />
 
       {/* Delete audit */}
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
