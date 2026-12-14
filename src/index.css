@@ -1,34 +1,289 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant retro (&:is(.retro *));
 
 @theme inline {
-  --radius-lg: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
 }
 
-/* Light theme colors carried over from the old app. */
 :root {
+  /* Motion & timing tokens */
+  --dur-fast: 120ms;
+  --dur-medium: 200ms;
+  --dur-slow: 360ms;
+  --dur-attention: 280ms;
+  --ease-standard: cubic-bezier(.2, .0, .2, 1);
+  --ease-emphasized: cubic-bezier(.4, 0, .2, 1);
+  --ease-emphasized-decel: cubic-bezier(0, 0, .2, 1);
+  --ease-emphasized-accel: cubic-bezier(.4, 0, 1, 1);
+
+  /* Spatial scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius: 0.625rem;
+  
+  /* Professional blue-based theme for field work - high contrast (Light Mode) */
   --background: oklch(0.98 0.005 250);
   --foreground: oklch(0.15 0.02 250);
+  
   --card: oklch(1 0 0);
+  --card-foreground: oklch(0.15 0.02 250);
+  
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.15 0.02 250);
+  
+  /* Primary - Electric blue for main actions */
   --primary: oklch(0.55 0.2 250);
   --primary-foreground: oklch(1 0 0);
+  
+  /* Secondary - Soft blue-gray */
   --secondary: oklch(0.94 0.02 250);
+  --secondary-foreground: oklch(0.25 0.02 250);
+  
+  --muted: oklch(0.95 0.01 250);
   --muted-foreground: oklch(0.45 0.02 250);
-  --border: oklch(0.88 0.02 250);
-  --success: oklch(0.55 0.16 145);
-  --warning: oklch(0.6 0.15 70);
+  
+  /* Accent - Vibrant teal */
+  --accent: oklch(0.75 0.15 180);
+  --accent-foreground: oklch(0.15 0.05 180);
+  
   --destructive: oklch(0.55 0.22 25);
+  
+  --border: oklch(0.88 0.02 250);
+  --input: oklch(0.88 0.02 250);
+  --ring: oklch(0.55 0.2 250);
+  
+  /* Status colors */
+  --success: oklch(0.65 0.18 145);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.75 0.18 85);
+  --warning-foreground: oklch(0.2 0.05 85);
+  
+  /* Chart colors */
+  --chart-1: oklch(0.55 0.2 250);
+  --chart-2: oklch(0.65 0.18 145);
+  --chart-3: oklch(0.75 0.15 180);
+  --chart-4: oklch(0.75 0.18 85);
+  --chart-5: oklch(0.65 0.2 320);
+  
+  --sidebar: oklch(0.98 0.005 250);
+  --sidebar-foreground: oklch(0.15 0.02 250);
+  --sidebar-primary: oklch(0.55 0.2 250);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.94 0.02 250);
+  --sidebar-accent-foreground: oklch(0.25 0.02 250);
+  --sidebar-border: oklch(0.88 0.02 250);
+  --sidebar-ring: oklch(0.55 0.2 250);
 }
 
-html, body { background: var(--background); color: var(--foreground); }
-body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+/* Dark Mode Theme */
+.dark {
+  --background: oklch(0.14 0.02 250);
+  --foreground: oklch(0.95 0.01 250);
+  
+  --card: oklch(0.18 0.02 250);
+  --card-foreground: oklch(0.95 0.01 250);
+  
+  --popover: oklch(0.18 0.02 250);
+  --popover-foreground: oklch(0.95 0.01 250);
+  
+  /* Primary - Brighter blue for dark mode */
+  --primary: oklch(0.65 0.2 250);
+  --primary-foreground: oklch(0.1 0.02 250);
+  
+  /* Secondary - Darker blue-gray */
+  --secondary: oklch(0.25 0.02 250);
+  --secondary-foreground: oklch(0.9 0.01 250);
+  
+  --muted: oklch(0.22 0.02 250);
+  --muted-foreground: oklch(0.65 0.01 250);
+  
+  /* Accent - Teal adjusted for dark */
+  --accent: oklch(0.55 0.15 180);
+  --accent-foreground: oklch(0.95 0.01 180);
+  
+  --destructive: oklch(0.6 0.22 25);
+  
+  --border: oklch(0.28 0.02 250);
+  --input: oklch(0.28 0.02 250);
+  --ring: oklch(0.65 0.2 250);
+  
+  /* Status colors for dark mode */
+  --success: oklch(0.6 0.18 145);
+  --success-foreground: oklch(0.1 0.02 145);
+  --warning: oklch(0.7 0.18 85);
+  --warning-foreground: oklch(0.15 0.05 85);
+  
+  /* Chart colors adjusted for dark mode */
+  --chart-1: oklch(0.65 0.2 250);
+  --chart-2: oklch(0.6 0.18 145);
+  --chart-3: oklch(0.65 0.15 180);
+  --chart-4: oklch(0.7 0.18 85);
+  --chart-5: oklch(0.6 0.2 320);
+  
+  --sidebar: oklch(0.14 0.02 250);
+  --sidebar-foreground: oklch(0.95 0.01 250);
+  --sidebar-primary: oklch(0.65 0.2 250);
+  --sidebar-primary-foreground: oklch(0.1 0.02 250);
+  --sidebar-accent: oklch(0.25 0.02 250);
+  --sidebar-accent-foreground: oklch(0.9 0.01 250);
+  --sidebar-border: oklch(0.28 0.02 250);
+  --sidebar-ring: oklch(0.65 0.2 250);
+}
+
+/* Cyberpunk Theme - Dark, gritty, neon-soaked urban dystopia */
+.retro {
+  /* Deep black with slight blue undertone - like night city streets */
+  --background: oklch(0.08 0.02 260);
+  --foreground: oklch(0.92 0.03 195);
+  
+  /* Cards with industrial dark metal feel */
+  --card: oklch(0.12 0.025 260);
+  --card-foreground: oklch(0.92 0.03 195);
+  
+  --popover: oklch(0.14 0.03 260);
+  --popover-foreground: oklch(0.92 0.03 195);
+  
+  /* Primary - Electric cyan/neon blue */
+  --primary: oklch(0.78 0.2 195);
+  --primary-foreground: oklch(0.08 0.02 195);
+  
+  /* Secondary - Deep purple/violet */
+  --secondary: oklch(0.22 0.08 280);
+  --secondary-foreground: oklch(0.85 0.12 320);
+  
+  --muted: oklch(0.18 0.04 260);
+  --muted-foreground: oklch(0.6 0.06 195);
+  
+  /* Accent - Hot magenta/pink neon */
+  --accent: oklch(0.7 0.25 335);
+  --accent-foreground: oklch(0.08 0.02 335);
+  
+  /* Destructive - Harsh red warning */
+  --destructive: oklch(0.55 0.28 25);
+  
+  /* Borders with neon glow hint */
+  --border: oklch(0.3 0.1 280);
+  --input: oklch(0.2 0.06 260);
+  --ring: oklch(0.78 0.2 195);
+  
+  /* Status colors - neon style */
+  --success: oklch(0.72 0.22 155);
+  --success-foreground: oklch(0.08 0.02 155);
+  --warning: oklch(0.82 0.18 70);
+  --warning-foreground: oklch(0.1 0.03 70);
+  
+  /* Chart colors - cyberpunk neon spectrum */
+  --chart-1: oklch(0.78 0.2 195);
+  --chart-2: oklch(0.7 0.25 335);
+  --chart-3: oklch(0.72 0.22 155);
+  --chart-4: oklch(0.82 0.18 70);
+  --chart-5: oklch(0.65 0.22 280);
+  
+  --sidebar: oklch(0.08 0.02 260);
+  --sidebar-foreground: oklch(0.92 0.03 195);
+  --sidebar-primary: oklch(0.78 0.2 195);
+  --sidebar-primary-foreground: oklch(0.08 0.02 195);
+  --sidebar-accent: oklch(0.22 0.08 280);
+  --sidebar-accent-foreground: oklch(0.85 0.12 320);
+  --sidebar-border: oklch(0.3 0.1 280);
+  --sidebar-ring: oklch(0.78 0.2 195);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Reduced motion respect */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Custom styles for mobile-friendly touch targets */
+@layer components {
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+  
+  .field-group {
+    @apply space-y-2;
+  }
+  
+  .form-section {
+    @apply space-y-4 p-4 bg-card rounded-lg border;
+  }
+}
+
+/* Cyberpunk theme special effects */
+.retro {
+  /* Add neon glow to borders and cards */
+  & .border,
+  & [class*="border"] {
+    box-shadow: 0 0 8px oklch(0.5 0.15 280 / 0.25), inset 0 0 4px oklch(0.5 0.15 280 / 0.1);
+  }
+  
+  & .bg-primary {
+    box-shadow: 0 0 15px oklch(0.78 0.2 195 / 0.5), 0 0 30px oklch(0.78 0.2 195 / 0.2);
+  }
+}
