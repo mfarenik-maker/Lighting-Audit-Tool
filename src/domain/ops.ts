@@ -48,10 +48,10 @@ export function deleteSite(data: AuditData, siteId: string): { data: AuditData; 
   };
 }
 
-export function addEntry(data: AuditData, siteId: string, fields: EntryFields): { data: AuditData; entry: Entry } {
+export function addEntry(data: AuditData, siteId: string, fields: EntryFields, id = newId()): { data: AuditData; entry: Entry } {
   if (!findSite(data, siteId)) throw new Error("That audit no longer exists.");
   const now = localTimestamp();
-  const entry: Entry = { ...fields, photos: [...fields.photos], id: newId(), siteId, createdAt: now, updatedAt: now };
+  const entry: Entry = { ...fields, photos: [...fields.photos], id, siteId, createdAt: now, updatedAt: now };
   return { data: { ...data, entries: [...data.entries, entry] }, entry };
 }
 
