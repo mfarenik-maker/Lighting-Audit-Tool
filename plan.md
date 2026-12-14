@@ -1,6 +1,6 @@
 # Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-14. Status: **Phase 0 in progress.** The Surface test page is built; waiting on the on-device test._
+_Last updated: 2026-12-14. Status: **Phase 0 done.** The Surface test passed (see Phase 0 results in section 7). GPS/location feature dropped. Next: Phase 1._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
@@ -14,7 +14,7 @@ This file is the roadmap for rebuilding the lighting audit tool that was first m
 - **How it runs:** as an **installable web app**. You open a link in Microsoft Edge once and click "Install." After that it has its own icon and window on your Surface Pro and keeps working with no internet connection.
 - **Where it's hosted:** the app's code is published free with **GitHub Pages** from this (now public) repository. **Only the app's code is published. Your audit data never goes to GitHub.**
 - **Where your data goes:** a **data folder** you pick. It can be a plain folder on the Surface (for example `Documents`) or a folder inside your **OneDrive** so it's synced and backed up. Both work the same way (section 5).
-- **First step:** a tiny test version you try on your Surface (install, pick a folder, save, take a photo, get a location, work offline). That proves the approach on your actual tablet before we build everything.
+- **First step:** a tiny test version you try on your Surface (install, pick a folder, save, take a photo, work offline). That proves the approach on your actual tablet before we build everything.
 - **Fallback:** if something on your Surface blocks the web-app approach, we switch to a regular Windows program. About 90% of the work carries over.
 - **Who does what:** this plan was written on Opus 5.5 at high effort. Coding runs on Opus 5.5 at medium effort. Testing runs on Sonnet.
 
@@ -62,7 +62,8 @@ Sections and fields (* = required):
   - Each list also has "Custom" (type your own). Other fixture types get a plain text box.
 - [ ] **Lamp Details:** Lamp Count*, Lamp Type* (MH, HPS, T8, T12, T5, INC, CFL, LED, Other), Lamp Wattage*, Burn Hours (annual).
 - [ ] **Installation Details:** Ceiling Type (Open, T-Grid, Hard, N/A), Mounting Type* (Recessed, Surface, Suspended, Wall, Tennon Slip Fitter, Yoke, Direct Arm), Controls.
-- [ ] **Photo & Location:** photo (take or upload, preview, remove); GPS coordinates with a "Get Location" button and a "View on Google Maps" link.
+- [ ] **Photo:** take or upload, preview, remove.
+- ~~GPS coordinates, "Get Location" button, "View on Google Maps" link~~: **dropped** (decision 9).
 - [ ] **Notes** box.
 - [ ] **Copy from previous entry** card (new entries only): fills the form from the last entry in this site, except the photo.
 - [ ] After saving a new entry, a pop-up asks: **Add Another Entry** (clears the form) or **Mark Audit Complete** (goes back to the dashboard).
@@ -75,7 +76,7 @@ Sections and fields (* = required):
 - [ ] **Energy Usage** banner showing total kWh.
 - [ ] **Search box** (searches location, fixture, lamp, mounting, ceiling, size, controls, notes).
 - [ ] **Five filter dropdowns:** General Location, Fixture Type, Lamp Type, Mounting Type, Ceiling Type. Each only lists values that exist in this site. Shows "Showing X of Y," plus a Clear filters button.
-- [ ] **Entries table:** Location, Fixture Summary, Qty, Burn Hours, kWh, Media (photo / map icons), Actions (edit / delete).
+- [ ] **Entries table:** Location, Fixture Summary, Qty, Burn Hours, kWh, Media (photo icon), Actions (edit / delete).
 - [ ] **Fixture Summary** shorthand: size, lamp count + "L", wattage + "w", lamp type, fixture abbreviation. Example: `4' 2L 32w T8 IS`. Abbreviations: High Bay HB, Troffer PT, Recessed Can RC, Recessed Square RS, Industrial Strip IS, Surface Mounted Wrap SMW, Vapor Tight VT, Track Head TH, Jelly Jar JJ, Lamp Holder LH, Wall Pack WP, Canopy CPY, Area Light AR, Flood FL.
 - [ ] **Two donut charts:** "Fixtures by Type" (counts fixture quantity) and "Lamps by Type" (counts quantity × lamps per fixture), each with a legend showing count and percent.
 - [ ] Charts, kWh total, and export all follow the active filters ("Export Filtered").
@@ -105,8 +106,8 @@ The repository is public, so the app is published free with **GitHub Pages** at 
 Because the repository is public, anyone could read the app's code. That's fine: it contains no audit data, passwords, or company links. We'll keep it that way (no real audit data, photos, or old SharePoint links ever go into the repository).
 
 ### Known risks (checked in Phase 0)
-- **Folder permission:** Edge asks permission to edit your data folder. Chrome-based browsers can remember "Allow on every visit" for installed apps ([Chrome docs](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)). **Knowledge gap:** not yet confirmed that Edge behaves exactly the same. Worst case: one "Allow" tap each time you open the app.
-- **Company device settings:** a managed Surface could have IT settings that block installing web apps or this folder feature. **Knowledge gap** until tested.
+- **Folder permission:** Edge asks permission to edit your data folder. **Confirmed in Phase 0:** after closing and reopening the installed app, the folder was still allowed with no prompt.
+- **Company device settings:** a managed Surface could have IT settings that block installing web apps or this folder feature. **Confirmed in Phase 0:** install and the folder feature both work. (Location services are turned off by the admin, which is one reason GPS was dropped.)
 
 ### Fallback: regular Windows program
 If Phase 0 hits a blocker, the same screens get wrapped in a small Windows program (using a tool called Tauri) installed from a setup file. It has full file access with no prompts, but needs an installer for each update, and without a paid code-signing certificate Windows shows a "Windows protected your PC" warning. The file-saving part is built as a swappable piece so this switch is small.
@@ -152,7 +153,7 @@ Things to know about OneDrive (not app problems, just how OneDrive works):
 1. **Dates off by one day.** The old app stamped dates in UTC, so anything entered after about 4–5 PM Pacific got **tomorrow's** date. Fix: use the tablet's local date.
 2. **"Total Fixtures" counted rows, not fixtures.** An entry with Quantity 40 counted as 1. Fix: show both "Entries" and "Fixtures" (sum of quantities).
 3. **kWh math dropped decimals** (25.5 W became 25 W). Fix: keep decimals.
-4. **"Take photo" on Windows likely opens a file browser,** not the camera (the trick the old app used works on phones but Windows generally ignores it; Phase 0 confirms). Fix: a built-in camera screen with a big shutter button, plus "choose from files."
+4. **"Take photo" on Windows likely opens a file browser,** not the camera (the trick the old app used works on phones but Windows ignores it; **confirmed in Phase 0**: it opened a file browser). Fix: a built-in camera screen with a big shutter button, plus "choose from files."
 5. **Blurry photos missing from exports.** Fix: full-quality photo files; photo file names in exports.
 6. **Site export wasn't a real Excel file** (a web page renamed to `.xls`, which makes Excel warn and may drop the charts). Fix: true `.xlsx` workbook.
 7. **Deleting an audit could leave stray entries** if interrupted. Fix: a delete is a single save.
@@ -166,14 +167,14 @@ Things to know about OneDrive (not app problems, just how OneDrive works):
 2. **Sort and search the dashboard site list** (newest first by default).
 3. **Tablet-friendly entries list:** cards instead of a sideways-scrolling table when the Surface is held upright.
 4. **Default burn hours per audit:** set once on the site; new entries pre-fill it.
-5. **"Copy from previous entry" skips GPS** (the next fixture is usually somewhere else).
+5. ~~"Copy from previous entry" skips GPS~~: not needed, GPS dropped.
 6. **Undo after delete:** a short "Entry deleted, Undo" message.
-7. **Better location feedback:** show the accuracy (for example "±40 m") and clear messages instead of a browser pop-up. See the GPS note below.
+7. ~~Better location feedback~~: not needed, GPS dropped.
 8. **More than one photo per entry** (for example, the fixture and its label).
 9. **"Export All" as `.xlsx`** matching the site export, with site name, status, and date on every row. CSV stays as an extra option.
 10. **Export/import a single audit** (one site packed with its photos) to share with a coworker or move between folders.
 
-**GPS note for a Wi-Fi-only Surface Pro:** this Surface has no GPS chip, so Windows estimates location from nearby Wi-Fi networks, which needs an internet connection (your hotspot provides it). Accuracy is often building-level, sometimes worse. **Knowledge gap:** I can't predict how accurate it will be at your sites; Phase 0 tests it. The phone's own GPS isn't shared with the Surface through a hotspot. The coordinates box stays editable, so you can type or paste coordinates (for example, from your phone's map app) when needed.
+**GPS dropped (2026-12-14):** the Surface's location services are turned off by the company admin, and GPS wasn't very useful in practice, so the location feature is removed entirely.
 
 ### Group 3: Later ideas (not in this rebuild)
 - ~~Fixture/ballast wattage~~: decided against. The tool gives preliminary numbers.
@@ -190,8 +191,18 @@ Each phase ends with something you can look at. ⭐ marks a check-in with you be
 ### Phase 0: Setup and "will it work on my Surface?" test (small)
 - Project skeleton in this repository (same toolkit as the old app: React, TypeScript, Vite, Tailwind, shadcn/ui).
 - GitHub Pages publishing set up, so there's a link.
-- A **tiny test page** that: installs from Edge, creates/opens a data folder (try both a local folder and a OneDrive folder), saves and reloads a test record, opens the camera, gets a location (with accuracy shown), and works with Wi-Fi off.
+- A **tiny test page** that: installs from Edge, creates/opens a data folder (try both a local folder and a OneDrive folder), saves and reloads a test record, opens the camera, and works with Wi-Fi off.
 - ⭐ **You try it on your Surface** with a 5-minute checklist. If anything is blocked, we switch to the Windows-program fallback here.
+
+**Phase 0 results (2026-12-14): passed. The web-app approach is confirmed; no need for the Windows-program fallback.**
+- Installed from Edge as an app: worked.
+- Saving to a folder on the Surface and to a OneDrive folder: both worked.
+- Folder still allowed after closing and reopening: worked, no prompt.
+- Built-in camera screen and saving the photo to `photos/`: worked, but it used the **front** camera. Fixed afterward to prefer the rear camera, with a "Switch camera" button.
+- Old app's photo button: opened a file browser, not the camera (bug 4 confirmed).
+- Opening with Wi-Fi off: worked.
+- Location: timed out; location services are disabled by the admin. **Decision: drop GPS entirely.**
+- Edge version 158; Surface screen reported as 976×1464 in portrait.
 
 ### Phase 1: Foundation (behind the scenes)
 - Data model: Sites and Entries, real numbers instead of text, IDs that can't collide, a version number in the file for future upgrades.
@@ -201,14 +212,13 @@ Each phase ends with something you can look at. ⭐ marks a check-in with you be
 
 ### Phase 2: Rebuild the screens (the big one)
 - Layout, top bar, three themes (Light, Dark, Cyberpunk), new name and logo.
-- Dashboard (with sort/search), New Audit (with default burn hours), Site Detail (search, remembered filters, table/cards, charts, rename, complete/reopen, delete with undo), Entry Form (all fields, smart size list, copy previous without GPS, add-another pop-up), Settings (themes, Data Folder, About).
+- Dashboard (with sort/search), New Audit (with default burn hours), Site Detail (search, remembered filters, table/cards, charts, rename, complete/reopen, delete with undo), Entry Form (all fields, smart size list, copy previous, add-another pop-up), Settings (themes, Data Folder, About).
 - Reuse the old screen code where possible so it looks the same; Group 1 fixes applied.
 - ⭐ **You review a working version** on your Surface.
 
-### Phase 3: Photos and location
-- Built-in camera screen, "choose from files," multiple photos per entry, full-quality files in `photos/`.
+### Phase 3: Photos
+- Built-in camera screen (rear camera by default, switch button), "choose from files," multiple photos per entry, full-quality files in `photos/`.
 - Full-screen photo viewer.
-- Location button with accuracy and clear messages; editable coordinates; Google Maps link.
 
 ### Phase 4: Exports and sharing
 - Site export as real `.xlsx`: entries sheet (all columns, photo file names), summary sheet with charts and breakdown tables, respects filters.
@@ -252,6 +262,7 @@ _(The earlier "import old SharePoint data" phase was dropped: not needed.)_
 | 6 | Device | Surface Pro, Wi-Fi only, phone hotspot on site |
 | 7 | Improvements | All of Group 1 and Group 2; no ballast factor |
 | 8 | Name | **Lumos** |
+| 9 | GPS / location | **Dropped** (admin has location services off; not useful in practice) |
 
 ### Still open
 - None. (Note: "Lumos" is also used by other products and companies. That's fine for an internal tool; a trademark check would be worth doing only if the app is ever sold or shared outside the company.)
@@ -262,11 +273,10 @@ _(The earlier "import old SharePoint data" phase was dropped: not needed.)_
 
 - **Source of the old app:** project file `LightAudit Pro.zip` (not committed to this repo; it contains tenant-specific links). Key files: `src/pages/entry-form.tsx`, `site-detail.tsx`, `index.tsx`, `new-audit.tsx`, `settings.tsx`, `_layout.tsx`; `src/lib/audit-export.ts`; `src/components/pie-chart.tsx` (d3 donut); `src/contexts/ThemeContext.tsx`; `src/index.css` (theme colors incl. `.retro` Cyberpunk theme). Drop `@microsoft/power-apps`, `.power/`, `power.config.json`, `src/api/*` (generated SharePoint services), `fetch-all.ts`, and the dev-reload Vite plugins. Strip the share link and SharePoint URL from Settings.
 - **Old data model** (SharePoint lists): `Sites { ID, siteId, siteName, status: In Progress|Complete, createdDate }`; `LightingEntries { ID, entryId, siteId, generalLocation, specificLocation, fixtureType, fixtureSize, lampCount, lampType, lampWattage, quantity, fixtureHeight, ceilingType, controls, mountingType, burnHours, photoUrl (base64 data URL), mapLocation ("lat,lng"), notes, createdDate }`. Numbers stored as strings; choice fields as `{ Value }`.
-- **New data file:** `{ schemaVersion, sites: Site[], entries: Entry[] }` with UUIDs, numeric fields as numbers, choice fields as plain strings, `createdAt`/`updatedAt` as local timestamps, `site.defaultBurnHours`, `entry.photos: string[]` (relative file names under `photos/`), `entry.gps: { lat, lng, accuracyM } | null`.
+- **New data file:** `{ schemaVersion, sites: Site[], entries: Entry[] }` with UUIDs, numeric fields as numbers, choice fields as plain strings, `createdAt`/`updatedAt` as local timestamps, `site.defaultBurnHours`, `entry.photos: string[]` (relative file names under `photos/`). No GPS field.
 - **Storage (web app):** File System Access API: `showDirectoryPicker({ mode: 'readwrite' })`, directory handles kept in IndexedDB (current + recent), `queryPermission`/`requestPermission` on launch behind a "Reconnect" button if needed. Atomic writes via `createWritable()`. Before each save compare the file's `lastModified` with the value at load; on mismatch, stop and prompt. Retry `NoModificationAllowedError`/`InvalidStateError` with backoff (OneDrive locks). Keep a `StorageAdapter` interface so a Tauri `fs` adapter can drop in; use an in-memory adapter for tests.
 - **PWA:** web app manifest + service worker (e.g. `vite-plugin-pwa`), Vite `base` set to the Pages path, GitHub Actions workflow to build and deploy Pages from `main`. Use hash routing or a 404 fallback so deep links work on Pages.
-- **Camera:** `getUserMedia({ video: { facingMode: 'environment' } })` + canvas capture; `<input type=file accept=image/*>` fallback. JPEG ~0.85 quality, long side capped ~2000 px.
-- **Location:** `navigator.geolocation.getCurrentPosition` with `enableHighAccuracy`, show `coords.accuracy`, timeouts with friendly messages.
+- **Camera:** `getUserMedia({ video: { facingMode: 'environment' } })`, then pick the device whose label matches rear/back (Edge on Surface ignored `facingMode` and gave the front camera in Phase 0), with a switch-camera button; + canvas capture; `<input type=file accept=image/*>` fallback. JPEG ~0.85 quality, long side capped ~2000 px.
 - **Excel export:** real `.xlsx` (e.g. ExcelJS); charts rendered to PNG from the d3 SVG and embedded as images (ExcelJS doesn't create native charts).
 - **Single-audit package:** a `.zip` holding a JSON subset plus that site's photos (e.g. JSZip/fflate). Import assigns new IDs if they collide.
 - **Tests:** Vitest (+ Testing Library) for logic and components; Playwright for end-to-end flows at Surface viewports (e.g. 1368×912 landscape, 912×1368 portrait).
