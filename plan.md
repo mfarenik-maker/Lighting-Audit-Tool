@@ -1,6 +1,6 @@
 # Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-14. Status: **plan approved.** No app code has been written yet._
+_Last updated: 2026-12-14. Status: **Phase 0 in progress.** The Surface test page is built; waiting on the on-device test._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
