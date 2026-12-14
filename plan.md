@@ -1,10 +1,10 @@
-# Lighting Audit Tool Rebuild: Plan and Roadmap
+# Lumos: Lighting Audit Tool Rebuild Plan and Roadmap
 
-_Last updated: 2026-12-12. Status: **plan approved; only the app name is still open.** No app code has been written yet._
+_Last updated: 2026-12-14. Status: **plan approved.** No app code has been written yet._
 
 This file is the roadmap for rebuilding the lighting audit tool that was first made with Copilot App Builder (the old "LightAudit Pro" / "LumenLog" app). Every later piece of work should start by reading this file and should update it when plans change.
 
-**Working name:** the old name "LumenLog" is being retired. Proposed new name: **WattWalk** (see section 9). Until it's confirmed, this file says "the app."
+**App name: Lumos.** It replaces the old name "LumenLog".
 
 ---
 
@@ -38,7 +38,7 @@ This file is the roadmap for rebuilding the lighting audit tool that was first m
 Everything the old app does, screen by screen. The rebuild is "done" when every box here works in the new app (with the section 6 improvements layered on).
 
 ### Top bar (on every screen)
-- [ ] App logo and name.
+- [ ] App logo and name (now **Lumos**).
 - [ ] Three tabs: **Dashboard**, **New Audit**, **Settings**. The current tab is highlighted. On narrow screens only the icons show.
 
 ### Dashboard (home screen)
@@ -251,10 +251,10 @@ _(The earlier "import old SharePoint data" phase was dropped: not needed.)_
 | 5 | Users | Single user |
 | 6 | Device | Surface Pro, Wi-Fi only, phone hotspot on site |
 | 7 | Improvements | All of Group 1 and Group 2; no ballast factor |
-| 8 | Name | Not "LumenLog" |
+| 8 | Name | **Lumos** |
 
 ### Still open
-- **App name.** Proposed: **WattWalk** (you walk a site and count the watts). Alternatives: **FixtureLog**, **LightSurvey**. Knowledge gap: I haven't done a trademark search on any of these.
+- None. (Note: "Lumos" is also used by other products and companies. That's fine for an internal tool; a trademark check would be worth doing only if the app is ever sold or shared outside the company.)
 
 ---
 
